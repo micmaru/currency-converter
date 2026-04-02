@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Currency Converter</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #e0e0e0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .card-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .card-header p {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.45);
+      margin-top: 6px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 8px;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input[type="number"] {
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    select option {
+      background: #1a1a2e;
+      color: #ffffff;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: rgba(99, 179, 237, 0.6);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    input[type="number"]::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.4;
+    }
+
+    .currency-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    .swap-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(99, 179, 237, 0.15);
+      border: 1px solid rgba(99, 179, 237, 0.3);
+      color: #63b3ed;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+      margin-bottom: 1px;
+    }
+
+    .swap-btn:hover {
+      background: rgba(99, 179, 237, 0.28);
+      transform: rotate(180deg);
+    }
+
+    .select-wrapper {
+      position: relative;
+    }
+
+    .select-wrapper::after {
+      content: '▾';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+      font-size: 0.9rem;
+    }
+
+    .select-wrapper select {
+      padding-right: 36px;
+    }
+
+    .convert-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #63b3ed, #4299e1);
+      border: none;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.3px;
+    }
+
+    .convert-btn:hover {
+      opacity: 0.9;
+    }
+
+    .convert-btn:active {
+      transform: scale(0.98);
+    }
+
+    .convert-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      margin-top: 24px;
+      padding: 20px;
+      background: rgba(99, 179, 237, 0.08);
+      border: 1px solid rgba(99, 179, 237, 0.2);
+      border-radius: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-amount {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .result-label {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 4px;
+    }
+
+    .rate-info {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.3);
+      margin-top: 10px;
+    }
+
+    .error-box {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: rgba(252, 129, 129, 0.1);
+      border: 1px solid rgba(252, 129, 129, 0.3);
+      border-radius: 10px;
+      color: #fc8181;
+      font-size: 0.85rem;
+      text-align: center;
+      display: none;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.25);
+      margin-top: 20px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #63b3ed;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <h1>Currency Converter</h1>
+      <p>Live exchange rates via ExchangeRate-API</p>
+    </div>
+
+    <div class="field">
+      <label for="amount">Amount</label>
+      <input type="number" id="amount" placeholder="Enter amount" min="0" step="any" />
+    </div>
+
+    <div class="currency-row">
+      <div class="field" style="margin-bottom:0">
+        <label for="from-currency">From</label>
+        <div class="select-wrapper">
+          <select id="from-currency"></select>
+        </div>
+      </div>
+
+      <button class="swap-btn" id="swap-btn" title="Swap currencies">&#8646;</button>
+
+      <div class="field" style="margin-bottom:0">
+        <label for="to-currency">To</label>
+        <div class="select-wrapper">
+          <select id="to-currency"></select>
+        </div>
+      </div>
+    </div>
+
+    <button class="convert-btn" id="convert-btn" disabled>
+      <span id="btn-spinner" class="spinner" style="display:none"></span>
+      <span id="btn-label">Loading rates...</span>
+    </button>
+
+    <div class="result-box" id="result-box">
+      <div class="result-amount" id="result-amount"></div>
+      <div class="result-label" id="result-label"></div>
+      <div class="rate-info" id="rate-info"></div>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    // jsDelivr-hosted currency API — no key, CORS-friendly, 170+ currencies
+    const CDN_BASE = 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1';
+
+    const amountEl     = document.getElementById('amount');
+    const fromEl       = document.getElementById('from-currency');
+    const toEl         = document.getElementById('to-currency');
+    const swapBtn      = document.getElementById('swap-btn');
+    const convertBtn   = document.getElementById('convert-btn');
+    const resultBox    = document.getElementById('result-box');
+    const resultAmount = document.getElementById('result-amount');
+    const resultLabel  = document.getElementById('result-label');
+    const rateInfo     = document.getElementById('rate-info');
+    const errorBox     = document.getElementById('error-box');
+    const statusEl     = document.getElementById('status');
+    const btnLabel     = document.getElementById('btn-label');
+    const btnSpinner   = document.getElementById('btn-spinner');
+
+    // Cache: lowercase base code -> { rates, timestamp }
+    const ratesCache = {};
+    const CACHE_TTL  = 10 * 60 * 1000; // 10 minutes
+
+    const POPULAR = [
+      'USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD',
+      'CNY', 'HKD', 'SGD', 'INR', 'MXN', 'BRL', 'ZAR', 'KRW',
+      'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF', 'RON', 'TRY',
+      'AED', 'SAR', 'ILS', 'THB', 'MYR', 'IDR', 'PHP', 'PKR',
+    ];
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add('visible');
+    }
+
+    function clearError() {
+      errorBox.classList.remove('visible');
+    }
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    // Returns rates map (lowercase keys) for the given base code
+    async function fetchRates(base) {
+      const key = base.toLowerCase();
+      const cached = ratesCache[key];
+      if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+        return cached.rates;
+      }
+
+      const res = await fetch(`${CDN_BASE}/currencies/${key}.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      // Response shape: { "date": "...", "<base>": { "eur": 0.92, ... } }
+      const rates = data[key];
+      if (!rates) throw new Error('Unexpected API response shape');
+
+      ratesCache[key] = { rates, timestamp: Date.now() };
+      return rates;
+    }
+
+    function populateSelects(codes, nameMap) {
+      [fromEl, toEl].forEach(sel => {
+        sel.innerHTML = '';
+        codes.forEach(code => {
+          const opt = document.createElement('option');
+          opt.value = code;
+          const name = nameMap[code.toLowerCase()];
+          opt.textContent = name ? `${name} (${code})` : code;
+          sel.appendChild(opt);
+        });
+      });
+      fromEl.value = 'USD';
+      toEl.value   = 'EUR';
+    }
+
+    async function init() {
+      setStatus('Fetching live exchange rates...');
+      try {
+        // Fetch currency list to know what codes are available
+        const res = await fetch(`${CDN_BASE}/currencies.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const currencyMap = await res.json(); // { "eur": "Euro", "usd": "US Dollar", ... }
+
+        const available = Object.keys(currencyMap).map(c => c.toUpperCase());
+        const popular   = POPULAR.filter(c => available.includes(c));
+        const rest      = available.filter(c => !POPULAR.includes(c)).sort();
+
+        populateSelects([...popular, ...rest], currencyMap);
+        convertBtn.disabled  = false;
+        btnLabel.textContent = 'Convert';
+        setStatus(`Rates updated: ${new Date().toLocaleTimeString()}`);
+      } catch (err) {
+        showError('Failed to load exchange rates. Please check your connection and try again.');
+        btnLabel.textContent = 'Retry';
+        convertBtn.disabled  = false;
+        convertBtn.addEventListener('click', () => { clearError(); init(); }, { once: true });
+      }
+    }
+
+    async function convert() {
+      clearError();
+      const amount = parseFloat(amountEl.value);
+
+      if (isNaN(amount) || amount < 0) {
+        showError('Please enter a valid amount.');
+        return;
+      }
+
+      const from = fromEl.value;
+      const to   = toEl.value;
+
+      if (from === to) {
+        resultAmount.textContent = `${formatNumber(amount)} ${to}`;
+        resultLabel.textContent  = `${formatNumber(amount)} ${from} = ${formatNumber(amount)} ${to}`;
+        rateInfo.textContent     = 'Same currency — no conversion needed.';
+        resultBox.classList.add('visible');
+        return;
+      }
+
+      btnSpinner.style.display = 'inline-block';
+      convertBtn.disabled      = true;
+      btnLabel.textContent     = 'Converting...';
+
+      try {
+        const rates  = await fetchRates(from);
+        const rate   = rates[to.toLowerCase()];
+        if (rate === undefined) throw new Error(`No rate found for ${to}`);
+        const result = amount * rate;
+
+        resultAmount.textContent = `${formatNumber(result)} ${to}`;
+        resultLabel.textContent  = `${formatNumber(amount)} ${from} = ${formatNumber(result)} ${to}`;
+        rateInfo.textContent     = `1 ${from} = ${rate.toFixed(6)} ${to}`;
+        resultBox.classList.add('visible');
+        setStatus(`Rates updated: ${new Date().toLocaleTimeString()}`);
+      } catch (err) {
+        showError('Could not fetch rates. Check your connection and try again.');
+      } finally {
+        btnSpinner.style.display = 'none';
+        convertBtn.disabled      = false;
+        btnLabel.textContent     = 'Convert';
+      }
+    }
+
+    function formatNumber(n) {
+      return new Intl.NumberFormat(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 4,
+      }).format(n);
+    }
+
+    convertBtn.addEventListener('click', convert);
+    amountEl.addEventListener('keydown', e => { if (e.key === 'Enter') convert(); });
+    swapBtn.addEventListener('click', () => {
+      const tmp    = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value   = tmp;
+      resultBox.classList.remove('visible');
+      clearError();
+    });
+
+    init();
+  </script>
+</body>
+</html>
